@@ -1,0 +1,91 @@
+IMPORTS [
+    "/usr/lib/libm.so.6"
+    "/usr/lib/libc.so.6"
+]
+ALIAS math = "/usr/lib/libm.so.6";
+ALIAS libc = "/usr/lib/libc.so.6";
+
+fun (int) main() {
+    float A = 0.0;
+    float B = 0.0;
+
+
+    while (true) {
+        libc::printf("\033[2J");
+        libc::printf("\033[H");
+
+        float j = 0.0;
+        while (j < 6.28) {
+            float i = 0.0;
+
+            while (i < 6.28) {
+                float si = math::sin(i);
+                float ci = math::cos(i);
+                float sj = math::sin(j);
+                float cj = math::cos(j);
+                float sA = math::sin(A);
+                float cA = math::cos(A);
+                float sB = math::sin(B);
+                float cB = math::cos(B);
+
+                float h = cj + 2.0;
+                float t = si * h * cA - sj * sA;
+                float depth = si * h * sA + sj * cA + 5.0;
+                float reciprocal = 1.0 / depth;
+
+                float x_f = 40 + 30 * reciprocal * (ci * h * cB - t * sB);
+                float y_f = 12 + 15 * reciprocal * (ci * h * sB + t * cB);
+
+                int x = math::floor(x_f);
+                int y = math::floor(y_f);
+
+                float light =
+                    (sj * sA - si * cj * cA) * cB
+                    - si * cj * sA
+                    - sj * cA
+                    - ci * cj * sB;
+
+                if (x > 0) {
+                    if (x < 80) {
+                        if (y > 0) {
+                            if (y < 24) {
+                                if (light > 0.0) {
+                                    int shade = 46;
+
+                                    if (light > 0.15) {
+                                        shade = 44;
+                                    }
+                                    if (light > 0.30) {
+                                        shade = 126;
+                                    }
+                                    if (light > 0.45) {
+                                        shade = 42;
+                                    }
+                                    if (light > 0.60) {
+                                        shade = 35;
+                                    }
+                                    if (light > 0.75) {
+                                        shade = 64;
+                                    }
+
+                                    libc::printf("\033[%.0f;%.0fH%c", y, x, shade);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                i = i + 0.04;
+            }
+
+            j = j + 0.12;
+        }
+        libc::usleep(11000);
+        A = A + 0.04;
+        B = B + 0.02;
+    }
+
+    libc::end(0);
+
+    return 0;
+}
